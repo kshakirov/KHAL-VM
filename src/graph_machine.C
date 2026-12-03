@@ -1,8 +1,11 @@
 #include "graph_machine.hpp"
+#include <iostream>
+#include <ostream>
 
 NodeId make_atom(Arena &arena, NodeTag tag, NodeId data, bool is_right) {
   const NodeId id = arena.nodes.size();
-  arena.nodes.push_back(Node{id, tag, no_node, no_node, no_node, data, is_right});
+  arena.nodes.push_back(
+      Node{id, tag, no_node, no_node, no_node, data, is_right});
   return id;
 }
 
@@ -13,10 +16,10 @@ NodeId make_combinator(Arena &arena, NodeTag tag, bool is_right) {
   return id;
 }
 
-
 NodeId make_app(Arena &arena, NodeId left, NodeId right, bool is_right) {
   const NodeId id = arena.nodes.size();
-  arena.nodes.push_back(Node{id, NodeTag::APP, left, right, no_node, {}, is_right});
+  arena.nodes.push_back(
+      Node{id, NodeTag::APP, left, right, no_node, {}, is_right});
   return id;
 }
 
@@ -24,9 +27,7 @@ const Node &get_node(const Arena &arena, NodeId id) {
   return arena.nodes.at(id);
 }
 
-Node &get_node(Arena &arena, NodeId id) {
-  return arena.nodes.at(id);
-}
+Node &get_node(Arena &arena, NodeId id) { return arena.nodes.at(id); }
 
 void set_cursor(Cursor &cursor, NodeId id) { cursor.current = id; }
 
@@ -40,78 +41,43 @@ void move_right(Cursor &cursor, const Arena &arena) {
   cursor.current = node.right;
 }
 
-void reduce(Cursor& cursor, Arena& arena){
-  int i = 0;
-  auto state = State::DESCENDING;
-  //Cursor cursor;
-  auto wip = true;
-  NodeId parent;
-  auto root = cursor.current;
-  parent = root;
-  //auto reduct = no_node;
-  auto use_i_reduct = false;
-  //set_cursor(cursor, root);
-  while (i < 5 && wip) {
-    auto& node = get_node(arena, cursor.current);
-    switch (state) {
-    case DESCENDING: {
-      switch (node.tag) {
-      case NodeTag::APP: {
+Node *reduce(Node *root, Arena &arena) {
+  if (!root)
+    return nullptr;
+  Node *cur = root;
+  auto parent = root->id;
+  while (true) {
+    while (cur->left >= 0) {
+      std::cout << " in while  id " << cur->id  << std::endl;
+      Node &node = get_node(arena, cur->left);
+      if (node.tag == NodeTag::APP) {
 	node.back = parent;
-        set_cursor(cursor, node.left);
-        parent = node.id;
-        std::cout << "APP" << std::endl;
+        cur = &node;
+	parent = node.id;
+      } else if (node.tag == NodeTag::ATOM){
+	std::cout << " in Atom " << std::endl;
+	break;
+      } else {
+	node.back = parent;
+	cur = &node;
         break;
       }
-      case NodeTag::I: {
-        node.back = parent;
-        set_cursor(cursor, node.back);
-	use_i_reduct = true;
-        state = ASCENDING;
-        std::cout << "I getting back to APP" << std::endl;
-        break;
-      }
-      case NodeTag::ATOM: {
-        break;
-      }
-      default: {
-        std::cout << "Descending: Default " << std::endl;
-      }
-      }
+    }
+    if(cur->tag ==NodeTag::I){
+      std::cout << " in I " << std::endl;
+      NodeId  parentId = cur->back;
+      auto& a1= get_node(arena, parentId);
+      auto& a2= get_node(arena, a1.back);
+      //if(  a1.is_right ) break;
+      a2.left = a1.right;
+      //a1.right = cur->right;
+      root = &a2;
+      cur = &a2;
+    }else{
       break;
     }
-    case ASCENDING: {
-      switch (node.tag) {
-      case NodeTag::APP: {
-	if(use_i_reduct && node.id != root){
-	  auto& outer = get_node(arena, node.back);
-	  outer.left = node.right;
-	  use_i_reduct = false;
-	}
-
-
-        if (node.id == root && use_i_reduct) {
-          root = node.right;
-          wip = false;
-	  use_i_reduct = false; 
-          set_cursor(cursor, root);
-        } else {
-          set_cursor(cursor, node.back);
-        }
-
-        break;
-      }
-      default: {
-
-        break;
-      }
-      }
-      break;
-    }
-    }
-    i += 1;
+    
+    
   }
-
-  
+  return root;
 }
-

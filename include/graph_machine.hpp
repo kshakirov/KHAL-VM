@@ -10,7 +10,7 @@ using NodeId = int32_t;
 
 enum State { DESCENDING, ASCENDING };
 
-inline constexpr NodeId no_node = std::numeric_limits<NodeId>::max();
+inline constexpr NodeId no_node = -1;
 
 enum class NodeTag { ATOM, APP, I,K,S, REF, INT };
 
@@ -43,4 +43,4 @@ Node &get_node(Arena &arena, NodeId id);
 void set_cursor(Cursor &cursor, NodeId id);
 void move_left(Cursor &cursor, const Arena &arena);
 void move_right(Cursor &cursor, const Arena &arena);
-void reduce(Cursor& cursor,  Arena& arena);
+Node* reduce(Node* root,  Arena& arena);

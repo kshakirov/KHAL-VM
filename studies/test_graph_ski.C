@@ -41,26 +41,22 @@ void test_I_without_argument() {
   assert(result == root);
 }
 
-void test_K_combinator(){
-  // Arena arena;
-  // auto node_k = make_combinator(arena, NodeTag::K, false);
-  // auto node_x = make_atom(arena, NodeTag::INT, 42, true);
-  // auto node_app_k = make_app(arena, node_k, node_x);
-  // auto node_y = make_atom(arena, NodeTag::INT, 54, true);
-  // auto node_app_top = make_app(arena, node_app_k, node_y);
-  // assert(arena.nodes.size() == 5);
-  // Cursor cursor;
-  // set_cursor(cursor, node_app_top);
-  // reduce(r, arena);
-  // cout << cursor.current <<" ," << node_app_top <<" "<< node_app_k <<endl;
-  // auto& node = get_node(arena, cursor.current);
-  // assert(node_app_top == cursor.current);
-  // assert(node.left == node_x);
-  // assert(node.right == node_y);
+void test_K_combinator() {
+  Arena arena;
+  const auto k = make_combinator(arena, NodeTag::K);
+  const auto x = make_atom(arena, NodeTag::INT, 42);
+  const auto y = make_atom(arena, NodeTag::INT, 54);
+  const auto partial = make_app(arena, k, x);
+  const auto full = make_app(arena, partial, y);
+  auto &partial_node = get_node(arena, partial);
+  assert(reduce(&partial_node, arena) == &partial_node);
+  assert(partial_node.left == k && partial_node.right == x);
+  assert(reduce(&get_node(arena, full), arena) == &get_node(arena, x));
 }
 int main(void) {
   cout << "Working wit SKI combinators" << endl;
   test_I_combinator();
   test_I_at_root();
   test_I_without_argument();
+  test_K_combinator();
 }

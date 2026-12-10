@@ -24,6 +24,23 @@ void test_I_combinator(){
   // assert(node.right == node_y);
 }
 
+void test_I_at_root() {
+  Arena arena;
+  const auto i = make_combinator(arena, NodeTag::I);
+  const auto x = make_atom(arena, NodeTag::INT, 42);
+  const auto app = make_app(arena, i, x);
+  auto *result = reduce(&get_node(arena, app), arena);
+  assert(result == &get_node(arena, x));
+}
+
+void test_I_without_argument() {
+  Arena arena;
+  const auto i = make_combinator(arena, NodeTag::I);
+  auto *root = &get_node(arena, i);
+  auto *result = reduce(root, arena);
+  assert(result == root);
+}
+
 void test_K_combinator(){
   // Arena arena;
   // auto node_k = make_combinator(arena, NodeTag::K, false);
@@ -44,4 +61,6 @@ void test_K_combinator(){
 int main(void) {
   cout << "Working wit SKI combinators" << endl;
   test_I_combinator();
+  test_I_at_root();
+  test_I_without_argument();
 }

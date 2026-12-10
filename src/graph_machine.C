@@ -48,36 +48,40 @@ Node *reduce(Node *root, Arena &arena) {
   auto parent = root->id;
   while (true) {
     while (cur->left >= 0) {
-      std::cout << " in while  id " << cur->id  << std::endl;
       Node &node = get_node(arena, cur->left);
       if (node.tag == NodeTag::APP) {
-	node.back = parent;
+        node.back = parent;
         cur = &node;
-	parent = node.id;
-      } else if (node.tag == NodeTag::ATOM){
-	std::cout << " in Atom " << std::endl;
-	break;
+        parent = node.id;
+      } else if (node.tag == NodeTag::ATOM) {
+        break;
       } else {
-	node.back = parent;
-	cur = &node;
+        node.back = parent;
+        cur = &node;
         break;
       }
     }
-    if(cur->tag ==NodeTag::I){
-      std::cout << " in I " << std::endl;
-      NodeId  parentId = cur->back;
-      auto& a1= get_node(arena, parentId);
-      auto& a2= get_node(arena, a1.back);
-      //if(  a1.is_right ) break;
-      a2.left = a1.right;
-      //a1.right = cur->right;
-      root = &a2;
-      cur = &a2;
-    }else{
+    if (cur->tag == NodeTag::I) {
+      NodeId parentId = cur->back;
+      if (parentId == -1)
+        break;
+      auto &a1 = get_node(arena, parentId);
+      if (a1.is_right)
+        break;
+      NodeId grand_parent = a1.back;
+      if (grand_parent == -1) {
+        root = &get_node(arena, a1.right);
+        cur=root;
+      } else {
+
+        auto &a2 = get_node(arena, grand_parent);
+        a2.left = a1.right;
+        root = &a2;
+        cur = &a2;
+      }
+    } else {
       break;
     }
-    
-    
   }
   return root;
 }

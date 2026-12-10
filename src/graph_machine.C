@@ -97,6 +97,11 @@ Node *reduce(Node *root, Arena &arena) {
       if (grand_grand_parent == -1) {
         root = &x;
         cur = root;
+      } else {
+        auto &a3 = get_node(arena, grand_grand_parent);
+        a3.left = a1.right;
+        root = &a3;
+        cur = root;
       }
     } else if (cur->tag == NodeTag::S) {
       NodeId parentId = cur->back;
@@ -112,16 +117,26 @@ Node *reduce(Node *root, Arena &arena) {
       if (a2.is_right)
         break;
       auto &x = get_node(arena, a1.right);
+      auto& y = get_node(arena, a2.right);
       NodeId grand_grand_parent = a2.back;
-      if (grand_grand_parent == -1) {
-        root = &x;
-        cur = root;
-      }
-      else {
-        auto &a3 = get_node(arena, grand_grand_parent);
-        a3.left = a1.right;
-        root = &a3;
-        cur = root;
+      if(grand_grand_parent == -1) break;
+      auto &a3 = get_node(arena, grand_grand_parent);
+      if(a3.is_right) break;
+      auto& z = get_node(arena, a3.right);
+      a2.left = x.id;
+      a2.right = z.id;
+      a1.left = y.id;
+      a1.right = z.id;
+      a3.left = a2.id;
+      a3.right = a1.id;
+      NodeId grand_grand_grand_parent = a3.back;
+      if(grand_grand_grand_parent == -1){
+	root= &a3;
+	cur = root;
+      }else{
+	auto &a4 = get_node(arena, grand_grand_grand_parent);
+	root = &a4;
+	cur = root;
       }
     }else{
       break;

@@ -332,6 +332,21 @@
         "reactionGroups": [],
         "url": "https://github.com/kshakirov/KHAL-VM/issues/5#issuecomment-7021475149",
         "viewerDidAuthor": true
+      },
+      {
+        "id": "IC_kwDOThf7vM8AAAABxQNmog",
+        "author": {
+          "login": "kshakirov"
+        },
+        "authorAssociation": "OWNER",
+        "body": "Проверил редукции I, K и S. Для S тесты покрывают неполное применение и сохранение четвёртого аргумента: S x y z w → ((x z)(y z)) w.",
+        "createdAt": "2026-12-10T21:00:53Z",
+        "includesCreatedEdit": false,
+        "isMinimized": false,
+        "minimizedReason": "",
+        "reactionGroups": [],
+        "url": "https://github.com/kshakirov/KHAL-VM/issues/5#issuecomment-7600301730",
+        "viewerDidAuthor": true
       }
     ],
     "createdAt": "2026-10-29T21:20:33Z",
@@ -341,7 +356,7 @@
     "state": "OPEN",
     "stateReason": "",
     "title": "Graph KHAL: этюд 1 — дерево в граф",
-    "updatedAt": "2026-11-19T20:34:35Z",
+    "updatedAt": "2026-12-10T21:00:53Z",
     "url": "https://github.com/kshakirov/KHAL-VM/issues/5"
   }
 ]
